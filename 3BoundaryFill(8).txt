@@ -1,0 +1,73 @@
+#include<GL/glut.h>
+#include<iostream>
+using namespace std;
+void plotpixel(int x,int y,float fill_color[3])
+{
+    glColor3fv(fill_color);
+    glBegin(GL_POINTS);
+    glVertex2i(x,y);
+    glEnd();
+    glFlush();
+
+}
+void BoundaryFill8(int x,int y,float Fill_Color[3], float Boundary_Color[3])
+{
+    float current[3];
+
+    glReadPixels(x,y,1,1,GL_RGB,GL_FLOAT,current);
+
+    if((current[0]!=Boundary_Color[0] || current[1]!=Boundary_Color[1] ||  current[2]!=Boundary_Color[2])  &&
+        (current[0]!=Fill_Color[0] || current[1]!=Fill_Color[1] ||  current[2]!=Fill_Color[2]))
+    {
+        plotpixel(x,y,Fill_Color);
+
+        BoundaryFill8(x,y+1,Fill_Color,Boundary_Color);
+        BoundaryFill8(x,y-1,Fill_Color,Boundary_Color);
+        BoundaryFill8(x+1,y,Fill_Color,Boundary_Color);
+        BoundaryFill8(x-1,y,Fill_Color,Boundary_Color);
+
+        BoundaryFill8(x-1,y+1,Fill_Color,Boundary_Color);
+        BoundaryFill8(x-1,y-1,Fill_Color,Boundary_Color);
+        BoundaryFill8(x+1,y+1,Fill_Color,Boundary_Color);
+        BoundaryFill8(x+1,y-1,Fill_Color,Boundary_Color);
+
+    }
+}
+void Display()
+{
+    glClear(GL_COLOR_BUFFER_BIT);
+    glColor3f(1.0f,0.0f,0.0f);
+    float Fill_Color[3] = {0,1,0};
+    float Boundary_Color[3] = {1,0,0};
+
+    glBegin(GL_LINE_LOOP);
+
+    glColor3fv(Boundary_Color);
+
+    glVertex2f(100,100);
+    glVertex2f(100,200);
+    glVertex2f(300,200);
+    glVertex2f(300,100);
+
+    glEnd();
+    glFlush();
+
+    BoundaryFill8(105,150,Fill_Color,Boundary_Color);
+
+
+
+}
+int main(int argc,char**argv)
+{
+    glutInit(&argc,argv);
+    glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
+    glutInitWindowSize(500,500);
+    glutCreateWindow("Boundary Fill");
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0,500,0,500);
+    glutDisplayFunc(Display);
+    glutMainLoop();
+
+    return 0;
+}
