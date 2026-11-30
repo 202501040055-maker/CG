@@ -1,0 +1,67 @@
+#include <iostream>
+#include <GL/glut.h>
+#include <stdlib.h>
+using namespace std;
+
+void bre_L(int x1,int y1,int x2,int y2)
+{
+    glClear(GL_COLOR_BUFFER_BIT);
+    glColor3f(1.0, 0.0, 1.0);
+    glPointSize(3.0);
+
+    float dx = abs(x2 - x1);
+    float dy = abs(y2 - y1);
+
+    int x = x1;
+    int y = y1;
+
+    int p = 2 * dy - dx;
+
+    glBegin(GL_POINTS);
+
+    for(int i = 0; i <= dx; i++)
+    {
+        glVertex2i(x, y);
+
+        if(p < 0)
+        {
+            p = p + 2 * dy;
+        }
+        else
+        {
+            y = y + 1;
+            p = p + 2 * dy - 2 * dx;
+        }
+
+        x++;
+    }
+
+    glEnd();
+
+}
+
+void display()
+{
+    glClearColor(1.0, 1.0, 1.0, 1.0);
+    bre_L(0,0,300,300);
+    glFlush();
+}
+
+int main(int argc, char** argv)
+{
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
+
+    glutInitWindowSize(500, 500);
+    glutInitWindowPosition(100, 100);
+
+    glutCreateWindow("Bresenham Line Drawing");
+
+    gluOrtho2D(-500, 500, -500, 500);
+
+    glutDisplayFunc(display);
+
+    glutMainLoop();
+
+    return 0;
+}
