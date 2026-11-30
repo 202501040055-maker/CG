@@ -1,0 +1,109 @@
+#include<iostream>
+#include<GL/glut.h>
+#include<cmath>
+using namespace std;
+void DDA_circle_h(int xc,int yc, int r){
+   glPointSize(3.0);
+   float x = 0;
+   float y = r;
+
+   float xinc = 1 ;
+   float yinc = 0;
+
+
+   glBegin(GL_POINTS);
+   while(x<=y){
+    glVertex2d(xc+x,yc+y);
+    glVertex2d(xc-x,yc+y);
+
+
+    glVertex2d(xc+y,yc+x);
+    glVertex2d(xc-y,yc+x);
+
+
+    x = x + xinc;
+    y = y + yinc;
+    yinc = -x/y;
+   }
+   glEnd();
+}
+void DDA_circle(int xc,int yc, int r){
+   glPointSize(3.0);
+   float x = 0;
+   float y = r;
+
+   float xinc = 1 ;
+   float yinc = 0;
+
+
+   glBegin(GL_POINTS);
+   while(x<=y){
+    glVertex2d(xc+x,yc+y);
+    glVertex2d(xc-x,yc+y);
+    glVertex2d(xc+x,yc-y);
+    glVertex2d(xc-x,yc-y);
+
+    glVertex2d(xc+y,yc+x);
+    glVertex2d(xc-y,yc+x);
+    glVertex2d(xc+y,yc-x);
+    glVertex2d(xc-y,yc-x);
+
+    x = x + xinc;
+    y = y + yinc;
+    yinc = -x/y;
+   }
+   glEnd();
+}
+void DDA_Line(int x1,int y1,int x2,int y2){
+   glPointSize(3.0);
+   int dx = x2-x1;
+   int dy = y2-y1;
+
+   int step = max(abs((int)dx),abs((int)dy));
+
+   float xinc = (float)dx/step;
+   float yinc = (float)dy/step;
+
+   float x = x1;
+   float y = y1;
+
+   glBegin(GL_POINTS);
+   for(int i=0;i<=step;i++){
+    glVertex2i(round(x),round(y));
+    x = x + xinc;
+    y = y + yinc;
+   }
+   glEnd();
+}
+void display(){
+   glClear(GL_COLOR_BUFFER_BIT);
+   glColor3f(1,0,0);
+   DDA_Line(-50,100,-90,55);
+   DDA_Line(-90,55,-150,45);
+   DDA_Line(-150,45,-150,0);
+   DDA_Line(-150,0,-130,-10);
+   DDA_Line(-80,-10,40,-10);
+   DDA_Line(115,-10,145,10);
+   DDA_Line(145,10,145,55);
+   DDA_Line(145,55,85,55);
+   DDA_Line(85,55,60,100);
+   DDA_Line(60,100,-50,100);
+
+   DDA_circle_h(-105,0,25.5);
+   DDA_circle_h(77.5,-10,37.5);
+
+   DDA_circle(-105,-10,25);
+   DDA_circle(77.5,-10,33);
+
+   glFlush();
+}
+int main(int argc,char** argv){
+   glutInit(&argc,argv);
+   glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
+   glutInitWindowSize(300,300);
+   glutCreateWindow("bysical");
+   gluOrtho2D(-300,300,-300,300);
+   glutDisplayFunc(display);
+   glutMainLoop();
+   return 0;
+}
